@@ -7,6 +7,3 @@ pydantic-settings
 redis
 pytest
 httpx
-pyjwt
-bcrypt
-email-validator
