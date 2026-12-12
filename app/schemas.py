@@ -47,3 +47,17 @@ class TransactionOut(BaseModel):
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+class ExportCreate(BaseModel):
+    callback_url: str | None = Field(default=None, max_length=500)
+
+
+class ExportJobOut(BaseModel):
+    id: int
+    status: str
+    callback_url: str | None
+    file_path: str | None
+    row_count: int
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
