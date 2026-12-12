@@ -1,3 +1,4 @@
+from app.cache import redis_client
 from fastapi import APIRouter, Depends, Header, HTTPException, status
 from fastapi.responses import JSONResponse
 from sqlalchemy import select
@@ -113,4 +114,5 @@ def transfer_money(
         )
     )
     db.commit()
+    redis_client.delete(f"report:monthly:{current_user.id}")
     return JSONResponse(status_code=status.HTTP_201_CREATED, content=response_data)
