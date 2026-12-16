@@ -1,3 +1,4 @@
+from app.rate_limit import rate_limit
 from app.cache import redis_client
 from fastapi import APIRouter, Depends, Header, HTTPException, status
 from fastapi.responses import JSONResponse
@@ -46,7 +47,11 @@ def deposit_money(
     return tx
 
 
-@router.post("/transfer", status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/transfer",
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(rate_limit("transfer", max_requests=10, window_seconds=60))],
+)
 def transfer_money(
     payload: TransferIn,
     idempotency_key: str = Header(..., alias="Idempotency-Key", min_length=1, max_length=100),

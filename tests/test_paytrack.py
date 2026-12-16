@@ -137,3 +137,16 @@ def test_async_export_worker_and_webhook_signature(client):
 
     assert client.post("/exports/webhook-test", content=payload, headers={"X-PayTrack-Signature": "bad"}).status_code == 401
     assert client.post("/exports/webhook-test", content=payload, headers={"X-PayTrack-Signature": valid_sig}).status_code == 200
+
+
+def test_login_rate_limiting(client):
+    client.post("/auth/signup", json={"email": "rl@test.com", "password": "password123"})
+
+    for _ in range(5):
+        res = client.post("/auth/login", json={"email": "rl@test.com", "password": "wrongpass"})
+        assert res.status_code == 401
+
+    # 6th request within 60s -> blocked with 429 + Retry-After!
+    blocked = client.post("/auth/login", json={"email": "rl@test.com", "password": "wrong"})
+    assert blocked.status_code == 429
+    assert "Retry-After" in blocked.headers
